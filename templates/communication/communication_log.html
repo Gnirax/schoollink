@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="max-w-3xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-gray-800">Conversation History</h1>
+      <p class="text-gray-600">For: {{ student.first_name }} {{ student.last_name }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6 space-y-6 h-96 overflow-y-auto flex flex-col">
+      {% for comm in communications %}
+        <div class="flex items-end {% if comm.sender == request.user %}
+            
+            
+            
+            justify-end
+
+
+
+          {% else %}
+            
+            
+            
+            justify-start
+
+
+
+          {% endif %}">
+          <div class="max-w-lg p-3 rounded-xl {% if comm.sender == request.user %}
+              
+              
+              
+              bg-blue-500 text-white
+
+
+
+            {% else %}
+              
+              
+              
+              bg-gray-200 text-gray-800
+
+
+
+            {% endif %}">
+            <p class="font-bold text-sm">
+              {{ comm.sender.first_name }} {% if comm.source == 'SMS' %}
+                <span class="font-normal opacity-75">(via SMS)</span>
+              {% endif %}
+            </p>
+            <p class="text-md">{{ comm.body|linebreaks }}</p>
+            <p class="text-xs text-right mt-1 opacity-70">{{ comm.timestamp|date:'M d, P' }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-center text-gray-500 m-auto">No communications yet. Start the conversation!</p>
+      {% endfor %}
+    </div>
+    <div class="mt-6">
+      <form action="{% url 'communication_log' student.id %}" method="post" class="bg-white p-4 rounded-lg shadow-md flex items-center space-x-4">
+        {% csrf_token %}
+        <textarea name="body" rows="1" placeholder="Type your message here..." class="flex-grow p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        <!-- Add this checkbox if the logged-in user is a teacher -->
+        {% if request.user.role == 'TEACHER' %}
+          <div class="flex items-center ml-4">
+            <input id="send_sms" name="send_sms" type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
+            <label for="send_sms" class="ml-2 block text-sm text-gray-900">Send SMS Alert</label>
+          </div>
+        {% endif %}
+        <button type="submit" class="bg-blue-500 text-white font-bold p-3 rounded-full hover:bg-blue-600 transition-transform duration-150 ease-in-out hover:scale-110">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
